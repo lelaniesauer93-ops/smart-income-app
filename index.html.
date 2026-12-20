@@ -1,258 +1,319 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Smart Income App</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#08111f;color:white;font-family:Arial,sans-serif}
-header{background:#102a43;padding:22px;text-align:center}
-header h1{color:#38e6a5;margin:0}
-header p{color:#b8c8d8}
-.container{padding:16px;max-width:600px;margin:auto}
-.card{background:#142438;border-radius:15px;padding:20px;margin:15px 0}
-.balance{font-size:30px;color:#38e6a5;font-weight:bold}
-button{width:100%;padding:15px;border:0;border-radius:10px;background:#18c98b;color:#061b16;font-size:17px;font-weight:bold;margin-top:12px}
-button:disabled{opacity:.5}
-h2{color:#38e6a5}
-.small{font-size:12px;color:#aab9c8}
-nav{display:flex;justify-content:space-around;background:#102a43;padding:15px}
-nav a{color:white;text-decoration:none;font-size:13px}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#08111f">
+  <title>Smart Income App</title>
+  <style>
+    :root {
+      --bg: #08111f;
+      --panel: #142438;
+      --panel2: #102a43;
+      --text: #f4f8fc;
+      --muted: #aab9c8;
+      --green: #38e6a5;
+      --green-dark: #18c98b;
+      --line: rgba(255,255,255,.09);
+      --red: #ff7373;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: radial-gradient(circle at top, #102a43 0, var(--bg) 42%);
+      color: var(--text); font-family: Arial, Helvetica, sans-serif; min-height: 100vh;
+    }
+    header {
+      padding: 28px 18px 24px; text-align: center;
+      background: linear-gradient(135deg, #102a43, #0d1d30);
+      border-bottom: 1px solid var(--line);
+    }
+    header h1 { margin: 0; color: var(--green); font-size: clamp(27px, 6vw, 36px); letter-spacing: .5px; }
+    header p { margin: 9px 0 0; color: var(--muted); }
+    .container { width: min(100% - 28px, 680px); margin: 18px auto 100px; }
+    .welcome { margin: 20px 4px; }
+    .welcome h2 { margin: 0 0 7px; font-size: 22px; }
+    .welcome p { margin: 0; color: var(--muted); line-height: 1.5; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+    .card {
+      background: rgba(20,36,56,.96); border: 1px solid var(--line);
+      border-radius: 17px; padding: 19px; margin: 13px 0;
+      box-shadow: 0 10px 28px rgba(0,0,0,.13);
+    }
+    .stat-label { color: var(--muted); font-size: 13px; }
+    .balance { color: var(--green); font-size: clamp(20px, 5vw, 27px); font-weight: 700; overflow-wrap: anywhere; margin-top: 9px; }
+    h3 { margin: 0 0 12px; color: var(--green); font-size: 19px; }
+    .muted { color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .status { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--red); display: inline-block; }
+    .dot.on { background: var(--green); box-shadow: 0 0 10px rgba(56,230,165,.6); }
+    .timer { font-size: clamp(30px, 8vw, 42px); font-weight: 700; letter-spacing: 2px; margin: 17px 0 5px; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    button {
+      width: 100%; border: 0; border-radius: 11px; padding: 14px 12px; margin-top: 13px;
+      background: var(--green-dark); color: #061b16; font-size: 15px; font-weight: 700;
+      cursor: pointer; min-height: 48px;
+    }
+    button.secondary { background: #263d56; color: var(--text); border: 1px solid var(--line); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .notice {
+      background: rgba(56,230,165,.08); border: 1px solid rgba(56,230,165,.2);
+      border-radius: 12px; padding: 12px; color: #c9f7e6; font-size: 13px; line-height: 1.5;
+    }
+    .history { list-style: none; padding: 0; margin: 0; }
+    .history li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .history li:last-child { border-bottom: 0; }
+    .history small { display: block; color: var(--muted); margin-top: 4px; }
+    .amount { color: var(--green); font-weight: 700; white-space: nowrap; }
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-around;
+      gap: 6px; padding: 12px 8px calc(12px + env(safe-area-inset-bottom));
+      background: rgba(8,17,31,.96); border-top: 1px solid var(--line); backdrop-filter: blur(12px);
+    }
+    nav a { color: var(--muted); text-decoration: none; font-size: 12px; padding: 7px 9px; }
+    nav a:focus, nav a:hover { color: var(--green); }
+    footer { text-align: center; color: var(--muted); font-size: 12px; padding: 18px 8px 28px; }
+    @media (max-width: 390px) {
+      .card { padding: 15px; }
+      nav a { font-size: 11px; padding-inline: 5px; }
+    }
+  </style>
 </head>
 <body>
-<header>
-<h1>SMART INCOME</h1>
-<p>Your digital rewards dashboard</p>
-</header>
+  <header>
+    <h1>SMART INCOME</h1>
+    <p>Your digital rewards dashboard</p>
+  </header>
 
-<div class="container">
+  <main class="container">
+    <section class="welcome">
+      <h2>Welcome back 👋</h2>
+      <p>Track your demo credits, run the mining simulator and collect your daily demo reward.</p>
+    </section>
 
-<div class="card">
-<h2>My Demo Wallet</h2>
-<div class="balance" id="balance">0.00000000</div>
-<p>Demo credits</p>
-</div>
+    <section class="grid" aria-label="Wallet summary">
+      <div class="card">
+        <div class="stat-label">Total demo balance</div>
+        <div class="balance" id="balance">0.00000000</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Today's demo earnings</div>
+        <div class="balance" id="todayEarned">0.00000000</div>
+      </div>
+    </section>
 
-<div class="card">
-<h2>Free Mining Simulator</h2>
-<p id="status">Mining is currently stopped.</p>
-<h3 id="timer">00:00:00</h3>
-<p>Demo credits earned: <b id="earned">0.00000000</b></p>
-<button id="mineButton" onclick="toggleMining()">START FREE MINING</button>
-<p class="small">This is a simulation. It does not mine real Bitcoin or generate cash.</p>
-</div>
+    <section class="card" id="mining">
+      <h3>⛏️ Free Mining Simulator</h3>
+      <div class="status"><span class="dot" id="statusDot"></span><span id="status">Mining is currently stopped.</span></div>
+      <div class="timer" id="timer">00:00:00</div>
+      <p class="muted">Demo rate: 0.00000001 credits per second</p>
+      <div class="actions">
+        <button id="mineButton" type="button">START MINING</button>
+        <button class="secondary" id="resetTimerButton" type="button">RESET TIMER</button>
+      </div>
+      <p class="muted">This is only a browser simulation. It does not mine cryptocurrency or create real income.</p>
+    </section>
 
-<div class="card">
-<h2>Daily Reward</h2>
-<p>Collect your daily demo reward.</p>
-<button id="dailyButton" onclick="dailyReward()">CLAIM DAILY REWARD</button>
-<p id="dailyStatus"></p>
-</div>
+    <section class="card" id="rewards">
+      <h3>🎁 Daily Reward</h3>
+      <p>Claim 0.00010000 demo credits once per calendar day.</p>
+      <button id="dailyButton" type="button">CLAIM DAILY REWARD</button>
+      <p class="muted" id="dailyStatus" aria-live="polite">Your daily reward is waiting.</p>
+    </section>
 
-<div class="card">
-<h2>My Wallet</h2>
-<p>Available demo credits:</p>
-<div class="balance" id="wallet">0.00000000</div>
-<p class="small">No real-money withdrawals are available in this demo.</p>
-</div>
+    <section class="card" id="wallet">
+      <h3>👛 My Wallet</h3>
+      <div class="stat-label">Available demo credits</div>
+      <div class="balance" id="walletBalance">0.00000000</div>
+      <p class="muted">Your demo balance is saved in this browser on this device.</p>
+      <button class="secondary" id="resetDataButton" type="button">RESET DEMO DATA</button>
+    </section>
 
-<div class="card">
-<h2>About Smart Income</h2>
-<p>A digital rewards platform prototype. Real earning and payment features will require further development.</p>
-</div>
-</div>
+    <section class="card" id="history">
+      <h3>📜 Recent Activity</h3>
+      <ul class="history" id="historyList">
+        <li><span>No activity yet.<small>Your demo rewards will appear here.</small></span></li>
+      </ul>
+    </section>
 
-<nav>
-<a href="#">Home</a>
-<a href="#mineButton">Mining</a>
-<a href="#dailyButton">Rewards</a>
-<a href="#wallet">Wallet</a>
-</nav>
+    <div class="notice">
+      <strong>Demo only:</strong> No deposits, real mining, cash earnings or withdrawals are available in this prototype. Never send money or payment details to a demo app.
+    </div>
+    <footer>Smart Income App · Prototype version</footer>
+  </main>
 
-<script>
-let balance=Number(localStorage.getItem("demoBalance")||0);
-let seconds=0;
-let running=false;
-let interval=null;
-let dailyDate=localStorage.getItem("dailyDate")||"";
+  <nav aria-label="Main navigation">
+    <a href="#">Home</a>
+    <a href="#mining">Mining</a>
+    <a href="#rewards">Rewards</a>
+    <a href="#wallet">Wallet</a>
+    <a href="#history">History</a>
+  </nav>
 
-function display(){
-document.getElementById("balance").textContent=balance.toFixed(8);
-document.getElementById("wallet").textContent=balance.toFixed(8);
-document.getElementById("earned").textContent=balance.toFixed(8);
-localStorage.setItem("demoBalance",balance);
-}
-function toggleMining(){
-if(!running){
-running=true;
-document.getElementById("status").textContent="Mining simulator running!";
-document.getElementById("mineButton").textContent="STOP MINING";
-interval=setInterval(()=>{
-seconds++;
-let h=String(Math.floor(seconds/3600)).padStart(2,"0");
-let m=String(Math.floor(seconds%3600/60)).padStart(2,"0");
-let s=String(seconds%60).padStart(2,"0");
-document.getElementById("timer").textContent=h+":"+m+":"+s;
-balance+=0.00000001;
-display();
-},1000);
-}else{
-running=false;
-clearInterval(interval);
-document.getElementById("status").textContent="Mining simulator stopped.";
-document.getElementById("mineButton").textContent="START FREE MINING";
-}
-}
-function dailyReward(){
-let today=new Date().toDateString();
-if(dailyDate===today){
-document.getElementById("dailyStatus").textContent="You already claimed today's reward.";
-return;
-}
-balance+=0.0001;
-dailyDate=today;
-localStorage.setItem("dailyDate",today);
-display();
-document.getElementById("dailyStatus").textContent="Demo reward added!";
-document.getElementById("dailyButton").disabled=true;
-}
-if(dailyDate===new Date().toDateString()){
-document.getElementById("dailyButton").disabled=true;
-document.getElementById("dailyStatus").textContent="Today's reward already claimed.";
-}
-display();
-</script>
-</body>
-</html>
+  <script>
+    "use strict";
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Smart Income App</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#08111f;color:white;font-family:Arial,sans-serif}
-header{background:#102a43;padding:22px;text-align:center}
-header h1{color:#38e6a5;margin:0}
-header p{color:#b8c8d8}
-.container{padding:16px;max-width:600px;margin:auto}
-.card{background:#142438;border-radius:15px;padding:20px;margin:15px 0}
-.balance{font-size:30px;color:#38e6a5;font-weight:bold}
-button{width:100%;padding:15px;border:0;border-radius:10px;background:#18c98b;color:#061b16;font-size:17px;font-weight:bold;margin-top:12px}
-button:disabled{opacity:.5}
-h2{color:#38e6a5}
-.small{font-size:12px;color:#aab9c8}
-nav{display:flex;justify-content:space-around;background:#102a43;padding:15px}
-nav a{color:white;text-decoration:none;font-size:13px}
-</style>
-</head>
-<body>
-<header>
-<h1>SMART INCOME</h1>
-<p>Your digital rewards dashboard</p>
-</header>
+    const STORAGE_KEY = "smartIncomeDemoV2";
+    const MINING_RATE = 0.00000001;
+    const DAILY_REWARD = 0.0001;
 
-<div class="container">
+    const todayKey = () => new Date().toISOString().slice(0, 10);
+    const freshState = () => ({
+      balance: 0,
+      todayEarned: 0,
+      lastRewardDate: "",
+      history: []
+    });
 
-<div class="card">
-<h2>My Demo Wallet</h2>
-<div class="balance" id="balance">0.00000000</div>
-<p>Demo credits</p>
-</div>
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!saved || typeof saved !== "object") return freshState();
+        return {
+          balance: Number(saved.balance) || 0,
+          todayEarned: Number(saved.todayEarned) || 0,
+          lastRewardDate: saved.lastRewardDate || "",
+          history: Array.isArray(saved.history) ? saved.history.slice(0, 12) : []
+        };
+      } catch {
+        return freshState();
+      }
+    }
 
-<div class="card">
-<h2>Free Mining Simulator</h2>
-<p id="status">Mining is currently stopped.</p>
-<h3 id="timer">00:00:00</h3>
-<p>Demo credits earned: <b id="earned">0.00000000</b></p>
-<button id="mineButton" onclick="toggleMining()">START FREE MINING</button>
-<p class="small">This is a simulation. It does not mine real Bitcoin or generate cash.</p>
-</div>
+    let state = loadState();
+    let seconds = 0;
+    let mining = false;
+    let intervalId = null;
 
-<div class="card">
-<h2>Daily Reward</h2>
-<p>Collect your daily demo reward.</p>
-<button id="dailyButton" onclick="dailyReward()">CLAIM DAILY REWARD</button>
-<p id="dailyStatus"></p>
-</div>
+    const $ = (id) => document.getElementById(id);
+    const format = (value) => Number(value).toFixed(8);
 
-<div class="card">
-<h2>My Wallet</h2>
-<p>Available demo credits:</p>
-<div class="balance" id="wallet">0.00000000</div>
-<p class="small">No real-money withdrawals are available in this demo.</p>
-</div>
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
 
-<div class="card">
-<h2>About Smart Income</h2>
-<p>A digital rewards platform prototype. Real earning and payment features will require further development.</p>
-</div>
-</div>
+    function addHistory(label, amount) {
+      state.history.unshift({
+        label,
+        amount: Number(amount),
+        date: new Date().toLocaleString()
+      });
+      state.history = state.history.slice(0, 12);
+    }
 
-<nav>
-<a href="#">Home</a>
-<a href="#mineButton">Mining</a>
-<a href="#dailyButton">Rewards</a>
-<a href="#wallet">Wallet</a>
-</nav>
+    function render() {
+      $("balance").textContent = format(state.balance);
+      $("walletBalance").textContent = format(state.balance);
+      $("todayEarned").textContent = format(state.todayEarned);
 
-<script>
-let balance=Number(localStorage.getItem("demoBalance")||0);
-let seconds=0;
-let running=false;
-let interval=null;
-let dailyDate=localStorage.getItem("dailyDate")||"";
+      const list = $("historyList");
+      list.innerHTML = "";
+      if (!state.history.length) {
+        const item = document.createElement("li");
+        const span = document.createElement("span");
+        span.textContent = "No activity yet.";
+        const small = document.createElement("small");
+        small.textContent = "Your demo rewards will appear here.";
+        span.appendChild(small);
+        item.appendChild(span);
+        list.appendChild(item);
+      } else {
+        state.history.forEach((entry) => {
+          const item = document.createElement("li");
+          const detail = document.createElement("span");
+          detail.textContent = entry.label;
+          const date = document.createElement("small");
+          date.textContent = entry.date;
+          detail.appendChild(date);
+          const amount = document.createElement("span");
+          amount.className = "amount";
+          amount.textContent = "+" + format(entry.amount);
+          item.append(detail, amount);
+          list.appendChild(item);
+        });
+      }
 
-function display(){
-document.getElementById("balance").textContent=balance.toFixed(8);
-document.getElementById("wallet").textContent=balance.toFixed(8);
-document.getElementById("earned").textContent=balance.toFixed(8);
-localStorage.setItem("demoBalance",balance);
-}
-function toggleMining(){
-if(!running){
-running=true;
-document.getElementById("status").textContent="Mining simulator running!";
-document.getElementById("mineButton").textContent="STOP MINING";
-interval=setInterval(()=>{
-seconds++;
-let h=String(Math.floor(seconds/3600)).padStart(2,"0");
-let m=String(Math.floor(seconds%3600/60)).padStart(2,"0");
-let s=String(seconds%60).padStart(2,"0");
-document.getElementById("timer").textContent=h+":"+m+":"+s;
-balance+=0.00000001;
-display();
-},1000);
-}else{
-running=false;
-clearInterval(interval);
-document.getElementById("status").textContent="Mining simulator stopped.";
-document.getElementById("mineButton").textContent="START FREE MINING";
-}
-}
-function dailyReward(){
-let today=new Date().toDateString();
-if(dailyDate===today){
-document.getElementById("dailyStatus").textContent="You already claimed today's reward.";
-return;
-}
-balance+=0.0001;
-dailyDate=today;
-localStorage.setItem("dailyDate",today);
-display();
-document.getElementById("dailyStatus").textContent="Demo reward added!";
-document.getElementById("dailyButton").disabled=true;
-}
-if(dailyDate===new Date().toDateString()){
-document.getElementById("dailyButton").disabled=true;
-document.getElementById("dailyStatus").textContent="Today's reward already claimed.";
-}
-display();
-</script>
+      const claimed = state.lastRewardDate === todayKey();
+      $("dailyButton").disabled = claimed;
+      $("dailyStatus").textContent = claimed
+        ? "You have already claimed today's demo reward. Come back tomorrow!"
+        : "Your daily reward is waiting.";
+    }
+
+    function updateTimer() {
+      const hours = String(Math.floor(seconds / 3600)).padStart(2, "0");
+      const minutes = String(Math.floor((seconds % 3600) / 60)).padStart(2, "0");
+      const secs = String(seconds % 60).padStart(2, "0");
+      $("timer").textContent = `${hours}:${minutes}:${secs}`;
+    }
+
+    function stopMining() {
+      mining = false;
+      if (intervalId !== null) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
+      $("status").textContent = "Mining is currently stopped.";
+      $("statusDot").classList.remove("on");
+      $("mineButton").textContent = "START MINING";
+    }
+
+    function toggleMining() {
+      if (mining) {
+        stopMining();
+        return;
+      }
+      mining = true;
+      $("status").textContent = "Mining simulator is running.";
+      $("statusDot").classList.add("on");
+      $("mineButton").textContent = "STOP MINING";
+
+      intervalId = setInterval(() => {
+        seconds += 1;
+        const reward = MINING_RATE;
+        state.balance += reward;
+        state.todayEarned += reward;
+        addHistory("Mining simulator", reward);
+        updateTimer();
+        render();
+        saveState();
+      }, 1000);
+    }
+
+    $("mineButton").addEventListener("click", toggleMining);
+
+    $("resetTimerButton").addEventListener("click", () => {
+      seconds = 0;
+      updateTimer();
+    });
+
+    $("dailyButton").addEventListener("click", () => {
+      if (state.lastRewardDate === todayKey()) {
+        $("dailyStatus").textContent = "You have already claimed today's demo reward.";
+        return;
+      }
+      state.balance += DAILY_REWARD;
+      state.todayEarned += DAILY_REWARD;
+      state.lastRewardDate = todayKey();
+      addHistory("Daily demo reward", DAILY_REWARD);
+      saveState();
+      render();
+      $("dailyStatus").textContent = "Success! Your demo reward was added to your wallet.";
+    });
+
+    $("resetDataButton").addEventListener("click", () => {
+      const confirmed = window.confirm("Reset all demo credits and activity on this device?");
+      if (!confirmed) return;
+      stopMining();
+      seconds = 0;
+      updateTimer();
+      state = freshState();
+      saveState();
+      render();
+    });
+
+    updateTimer();
+    render();
+  </script>
 </body>
 </html>
