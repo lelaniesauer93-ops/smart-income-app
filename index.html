@@ -129,13 +129,60 @@ $('logout').addEventListener('click',()=>{account=null;$('dashboard').classList.
 render();
 </script>
 <section id="wallet" style="background:#101b30;color:white;padding:20px;border-radius:12px;margin:20px 0;">
+  <section id="wallet" style="background:#101b30;color:white;padding:20px;border-radius:12px;margin:20px 0;">
   <h2>NovaTrade Wallet</h2>
+  <p>DEMO WALLET – No real money</p>
   <p>Available Balance</p>
   <h1 id="walletBalance">R 0.00</h1>
-  <button onclick="alert('Deposits coming soon!')">Deposit</button>
-  <button onclick="alert('Withdrawals coming soon!')">Withdraw</button>
-  <p>Transaction History</p>
-  <p>No transactions yet.</p>
+
+  <button onclick="demoDeposit()">Deposit</button>
+  <button onclick="demoWithdraw()">Withdraw</button>
+
+  <h3>Transaction History</h3>
+  <div id="transactions">No transactions yet.</div>
+</section>
+<script>
+let balance = Number(localStorage.getItem('novaDemoBalance')) || 0;
+
+function updateWallet() {
+  document.getElementById('walletBalance').textContent =
+    'R ' + balance.toFixed(2);
+  localStorage.setItem('novaDemoBalance', balance);
+}
+
+function demoDeposit() {
+  let amount = Number(prompt('Enter demo deposit amount (R):'));
+  if (!Number.isFinite(amount) || amount <= 0) {
+    alert('Enter a valid amount.');
+    return;
+  }
+  balance += amount;
+  addTransaction('Demo deposit', amount);
+}
+
+function demoWithdraw() {
+  let amount = Number(prompt('Enter demo withdrawal amount (R):'));
+  if (!Number.isFinite(amount) || amount <= 0 || amount > balance) {
+    alert('Invalid amount or insufficient demo balance.');
+    return;
+  }
+  balance -= amount;
+  addTransaction('Demo withdrawal', -amount);
+}
+
+function addTransaction(type, amount) {
+  updateWallet();
+  let history = document.getElementById('transactions');
+  if (history.textContent === 'No transactions yet.') {
+    history.textContent = '';
+  }
+  let item = document.createElement('p');
+  item.textContent = type + ': R ' + Math.abs(amount).toFixed(2);
+  history.prepend(item);
+}
+
+updateWallet();
+</script>
 </section>
 </body>
 </html>
