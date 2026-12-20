@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NovaTrade — Demo Trading</title>
+<style>
+:root{--bg:#080b10;--panel:#111720;--panel2:#151e29;--gold:#e5b84b;--gold2:#f6d477;--text:#f4f6fa;--muted:#8e9aaa;--green:#35d39a;--red:#ff6475;--line:#253140}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input,select{font:inherit}.app{max-width:1120px;margin:auto;padding:18px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 20px}.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:850}.mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#f7d77a,#a77720);display:grid;place-items:center;color:#101217;font-weight:900}.brand span{color:var(--gold)}.pill{border:1px solid #5d4b24;color:var(--gold2);padding:7px 11px;border-radius:20px;font-size:11px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:19px;min-width:0}.auth-wrap{max-width:440px;margin:5vh auto}.hero{background:linear-gradient(115deg,#171b20,#111720 65%,#292216);border:1px solid #40351f;border-radius:19px;padding:22px;margin-bottom:17px}.eyebrow{font-size:11px;color:var(--gold);text-transform:uppercase;letter-spacing:1.4px;font-weight:800}.balance{font-size:32px;font-weight:850;margin:8px 0}.sub,.muted{color:var(--muted);font-size:12px}.field{margin:13px 0}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}.field input,.field select{width:100%;background:#0b1118;border:1px solid #2b3949;color:var(--text);border-radius:10px;padding:12px;outline:none}.field input:focus,.field select:focus{border-color:var(--gold)}.btn{border:0;border-radius:10px;padding:12px 15px;font-weight:800;cursor:pointer}.primary{background:linear-gradient(135deg,#f6d477,#c18b2c);color:#17130a}.secondary{background:#202b38;color:var(--text);border:1px solid #344354}.full{width:100%}.linkbtn{border:0;background:none;color:var(--gold2);cursor:pointer;padding:8px}.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}.marketlist{display:grid;gap:9px}.market{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;background:var(--panel2);border:1px solid #202c39;border-radius:11px;padding:12px}.symbol{font-weight:750}.name{font-size:11px;color:var(--muted);margin-top:3px}.price{text-align:right;font-weight:750}.change{text-align:right;font-size:11px;color:var(--green);margin-top:3px}.negative{color:var(--red)}.trade-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}.buy{background:var(--green);color:#06140f}.sell{background:var(--red);color:#23070b}.stats{display:flex;gap:22px;flex-wrap:wrap;margin-top:17px}.stat{font-size:12px}.stat b{display:block;margin-top:5px;font-size:14px}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.sectionhead h2{font-size:16px;margin:0}.notice{margin-top:14px;padding:11px 13px;background:#171d25;border:1px solid #313b47;border-radius:11px;color:#aab5c2;font-size:11px;line-height:1.5}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:600}.empty{padding:18px;text-align:center;color:var(--muted);font-size:12px}.toast{min-height:18px;color:var(--gold2);font-size:12px;margin-top:10px}.hidden{display:none!important}.topright{display:flex;align-items:center;gap:8px}.foot{text-align:center;color:#647184;font-size:10px;margin:18px 0 5px}
+@media(max-width:720px){.app{padding:13px}.grid{grid-template-columns:1fr}.card{padding:15px}.hero{padding:18px}.balance{font-size:28px}.top{align-items:flex-start}.topright{flex-direction:column;align-items:flex-end}.market{gap:6px;padding:10px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+ <div class="brand"><div class="mark">N</div>Nova<span>Trade</span></div>
+ <div class="topright"><div class="pill">DEMO MODE · NO REAL MONEY</div><button id="logout" class="btn secondary hidden">Log out</button></div>
+</header>
+
+<section id="auth" class="auth-wrap card">
+ <div class="eyebrow">Welcome to NovaTrade</div>
+ <h1 id="authTitle" style="font-size:25px;margin:8px 0">Create your demo account</h1>
+ <p class="muted">Practise with a simulated $10,000 balance. No deposits or real trades.</p>
+ <form id="authForm">
+  <div class="field"><label for="name">Name</label><input id="name" autocomplete="name" placeholder="Your name" required></div>
+  <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required></div>
+  <div class="field"><label for="password">Password</label><input id="password" type="password" minlength="6" autocomplete="new-password" placeholder="At least 6 characters" required></div>
+  <button class="btn primary full" type="submit">Create demo account</button>
+ </form>
+ <div id="authMsg" class="toast" role="status"></div>
+ <p class="muted" style="text-align:center;margin:12px 0 0">Already set up on this device? <button id="showLogin" class="linkbtn">Log in</button></p>
+ <div class="notice">Prototype only: account details are stored locally in this browser and are not protected by a production authentication service. Do not use a real password.</div>
+</section>
+
+<main id="dashboard" class="hidden">
+ <section class="hero">
+  <div class="eyebrow">Demo portfolio</div>
+  <div class="balance" id="balance">$10,000.00 <span style="font-size:12px;color:var(--muted);font-weight:500">USD</span></div>
+  <div class="sub">Welcome, <span id="welcomeName">Trader</span> · Simulated funds only</div>
+  <div class="stats">
+   <div class="stat"><span class="muted">Today's demo P/L</span><b id="pl" class="positive">$0.00</b></div>
+   <div class="stat"><span class="muted">Available cash</span><b id="cash">$10,000.00</b></div>
+   <div class="stat"><span class="muted">Open positions</span><b id="positionCount">0</b></div>
+  </div>
+ </section>
+ <div class="grid">
+  <section class="card">
+   <div class="sectionhead"><h2>Markets</h2><span class="muted">Illustrative prices</span></div>
+   <div class="marketlist" id="markets"></div>
+   <div class="notice">Prices are sample values and do not update from a live market feed.</div>
+  </section>
+  <section class="card">
+   <div class="sectionhead"><h2>Demo trade ticket</h2><span class="pill">SIMULATED</span></div>
+   <div class="field"><label for="asset">Market</label><select id="asset"></select></div>
+   <div class="field"><label for="side">Order type</label><select id="side"><option value="buy">Buy</option><option value="sell">Sell</option></select></div>
+   <div class="field"><label for="units">Units</label><input id="units" type="number" min="0.01" max="100000" step="0.01" value="0.10"></div>
+   <button id="placeTrade" class="btn primary full">Place demo trade</button>
+   <div id="tradeMsg" class="toast" role="status"></div>
+   <div class="notice">This records a simulated position only. No broker is connected and no real order is sent.</div>
+  </section>
+ </div>
+ <section class="card" style="margin-top:16px">
+  <div class="sectionhead"><h2>Open positions</h2><span class="muted">Your demo trades</span></div>
+  <div class="tablewrap"><table><thead><tr><th>Market</th><th>Side</th><th>Units</th><th>Entry price</th><th>Action</th></tr></thead><tbody id="positions"></tbody></table></div>
+  <div id="emptyPositions" class="empty">No open positions yet. Place a demo trade to get started.</div>
+ </section>
+</main>
+<div class="foot">NOVATRADE · DEMO PROTOTYPE · NOT A LIVE BROKERAGE</div>
+</div>
+<script>
+const assets=[
+ {symbol:'XAU/USD',name:'Gold / US Dollar',price:2645.20,change:'+0.42%'},
+ {symbol:'EUR/USD',name:'Euro / US Dollar',price:1.08426,change:'+0.12%'},
+ {symbol:'GBP/USD',name:'Pound / US Dollar',price:1.27180,change:'−0.08%'},
+ {symbol:'BTC/USD',name:'Bitcoin / US Dollar',price:96420,change:'+1.18%'}
+];
+const $=id=>document.getElementById(id);
+let account=null;
+let positions=[];
+let cash=10000;
+const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function showDashboard(){ $('auth').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden');$('welcomeName').textContent=account.name;render();}
+function render(){
+ $('balance').innerHTML=money(cash)+' <span style="font-size:12px;color:var(--muted);font-weight:500">USD</span>';
+ $('cash').textContent=money(cash);$('positionCount').textContent=positions.length;$('pl').textContent='$0.00';
+ $('markets').innerHTML=assets.map(a=>`<div class="market"><div><div class="symbol">${a.symbol}</div><div class="name">${a.name}</div></div><div><div class="price">${a.price.toLocaleString('en-US',{maximumFractionDigits:5})}</div><div class="change ${a.change.includes('−')? 'negative':''}">${a.change}</div></div><div class="muted">●</div></div>`).join('');
+ $('asset').innerHTML=assets.map((a,i)=>`<option value="${i}">${a.symbol}</option>`).join('');
+ $('positions').innerHTML=positions.map((p,i)=>`<tr><td>${assets[p.asset].symbol}</td><td class="${p.side==='buy'?'':'negative'}">${p.side.toUpperCase()}</td><td>${p.units}</td><td>${p.price}</td><td><button class="btn secondary" data-close="${i}" style="padding:7px 9px;font-size:11px">Close</button></td></tr>`).join('');
+ $('emptyPositions').classList.toggle('hidden',positions.length>0);
+}
+$('authForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const name=$('name').value.trim(),email=$('email').value.trim().toLowerCase(),password=$('password').value;
+ const saved=JSON.parse(localStorage.getItem('novatrade_demo')||'null');
+ if($('authTitle').dataset.mode==='login'){
+  if(!saved||saved.email!==email||saved.password!==password){$('authMsg').textContent='Login details not recognised on this device.';return;}
+  account=saved;
+ }else{
+  if(saved && saved.email===email){$('authMsg').textContent='An account with this email already exists on this device. Please log in.';return;}
+  account={name,email,password};localStorage.setItem('novatrade_demo',JSON.stringify(account));
+ }
+ positions=[];cash=10000;showDashboard();
+});
+$('showLogin').addEventListener('click',()=>{
+ $('authTitle').textContent='Log in to your demo account';$('authTitle').dataset.mode='login';
+ $('name').parentElement.classList.add('hidden');$('name').required=false;$('password').autocomplete='current-password';
+ $('authForm button').textContent='Log in';$('showLogin').parentElement.innerHTML='Need a new demo account? <button id="showCreate" class="linkbtn">Create account</button>';
+ $('showCreate').addEventListener('click',()=>location.reload());
+});
+$('placeTrade').addEventListener('click',()=>{
+ const asset=Number($('asset').value),side=$('side').value,units=Number($('units').value),price=assets[asset].price;
+ if(!Number.isFinite(units)||units<=0){$('tradeMsg').textContent='Enter a valid amount of units.';return;}
+ const notional=price*units;
+ if(side==='buy'&&notional>cash){$('tradeMsg').textContent='Not enough demo cash for this simulated order.';return;}
+ if(side==='sell'){const held=positions.filter(p=>p.asset===asset&&p.side==='buy').reduce((s,p)=>s+p.units,0);if(held<units){$('tradeMsg').textContent='You do not have enough matching demo units to sell.';return;}}
+ if(side==='buy'){cash-=notional;positions.push({asset,side,units,price});}
+ else {let remaining=units;for(let i=0;i<positions.length&&remaining>0;i++){const p=positions[i];if(p.asset===asset&&p.side==='buy'){const used=Math.min(p.units,remaining);p.units-=used;remaining-=used;cash+=used*price;if(p.units<0.0000001){positions.splice(i,1);i--;}}}}
+ $('tradeMsg').textContent=`Demo ${side} order recorded for ${units} ${assets[asset].symbol} at the sample price.`;
+ render();
+});
+$('positions').addEventListener('click',e=>{
+ const idx=e.target.dataset.close;if(idx===undefined)return;
+ const p=positions[Number(idx)];if(p.side==='buy')cash+=p.units*assets[p.asset].price;
+ positions.splice(Number(idx),1);$('tradeMsg').textContent='Demo position closed at the sample price.';render();
+});
+$('logout').addEventListener('click',()=>{account=null;$('dashboard').classList.add('hidden');$('auth').classList.remove('hidden');$('logout').classList.add('hidden');});
+render();
+</script>
+</body>
+</html>
