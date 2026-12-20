@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Income</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #0b1020;
+  color: white;
+  text-align: center;
+}
+
+header {
+  background: #121b32;
+  padding: 25px;
+  color: #00ff99;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.card {
+  background: #18243d;
+  margin: 20px;
+  padding: 25px;
+  border-radius: 15px;
+}
+
+.balance {
+  font-size: 35px;
+  color: #00ff99;
+}
+
+button {
+  background: #00ff99;
+  color: #07111b;
+  padding: 15px 25px;
+  border: none;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: bold;
+  margin: 10px;
+}
+
+button:active {
+  transform: scale(0.95);
+}
+</style>
+</head>
+
+<body>
+
+<header>💰 SMART INCOME</header>
+
+<div class="card">
+<h2>Your Balance</h2>
+<div class="balance">R<span id="balance">0.00</span></div>
+<p>Available earnings</p>
+</div>
+
+<div class="card">
+<h2>⛏️ Mini Miner</h2>
+<p>Mine virtual coins every second!</p>
+<h3><span id="coins">0</span> Coins</h3>
+<button onclick="mine()">START MINING</button>
+</div>
+
+<div class="card">
+<h2>📈 Grow Your Income</h2>
+<p>Welcome to your smart income journey!</p>
+</div>
+
+<script>
+let coins = 0;
+
+function mine() {
+  coins += 10;
+  document.getElementById("coins").innerText = coins;
+}
+</script>
+
+</body>
+</html>
