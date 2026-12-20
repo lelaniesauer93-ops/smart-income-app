@@ -142,44 +142,78 @@ render();
   <div id="transactions">No transactions yet.</div>
 </section>
 <script>
+
+<script>
 let balance = Number(localStorage.getItem('novaDemoBalance')) || 0;
+
+let transactions = JSON.parse(
+  localStorage.getItem('novaTransactions') || '[]'
+);
 
 function updateWallet() {
   document.getElementById('walletBalance').textContent =
     'R ' + balance.toFixed(2);
+
   localStorage.setItem('novaDemoBalance', balance);
+}
+
+function showHistory() {
+  const history = document.getElementById('transactions');
+  history.innerHTML = '';
+
+  if (transactions.length === 0) {
+    history.textContent = 'No transactions yet.';
+    return;
+  }
+
+  transactions.forEach(t => {
+    const item = document.createElement('p');
+    item.textContent = t;
+    history.appendChild(item);
+  });
+}
+
+function addTransaction(type, amount) {
+  transactions.unshift(
+    type + ': R ' + Math.abs(amount).toFixed(2)
+  );
+
+  localStorage.setItem(
+    'novaTransactions',
+    JSON.stringify(transactions)
+  );
+
+  updateWallet();
+  showHistory();
 }
 
 function demoDeposit() {
   let amount = Number(prompt('Enter demo deposit amount (R):'));
+
   if (!Number.isFinite(amount) || amount <= 0) {
     alert('Enter a valid amount.');
     return;
   }
+
   balance += amount;
   addTransaction('Demo deposit', amount);
 }
 
 function demoWithdraw() {
   let amount = Number(prompt('Enter demo withdrawal amount (R):'));
+
   if (!Number.isFinite(amount) || amount <= 0 || amount > balance) {
     alert('Invalid amount or insufficient demo balance.');
     return;
   }
+
   balance -= amount;
   addTransaction('Demo withdrawal', -amount);
 }
 
-function addTransaction(type, amount) {
-  updateWallet();
-  let history = document.getElementById('transactions');
-  if (history.textContent === 'No transactions yet.') {
-    history.textContent = '';
-  }
-  let item = document.createElement('p');
-  item.textContent = type + ': R ' + Math.abs(amount).toFixed(2);
-  history.prepend(item);
-}
+updateWallet();
+showHistory();
+</script>
 
 updateWallet();
 </script>
