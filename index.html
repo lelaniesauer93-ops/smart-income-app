@@ -128,5 +128,14 @@ $('positions').addEventListener('click',e=>{
 $('logout').addEventListener('click',()=>{account=null;$('dashboard').classList.add('hidden');$('auth').classList.remove('hidden');$('logout').classList.add('hidden');});
 render();
 </script>
+<section id="wallet" style="background:#101b30;color:white;padding:20px;border-radius:12px;margin:20px 0;">
+  <h2>NovaTrade Wallet</h2>
+  <p>Available Balance</p>
+  <h1 id="walletBalance">R 0.00</h1>
+  <button onclick="alert('Deposits coming soon!')">Deposit</button>
+  <button onclick="alert('Withdrawals coming soon!')">Withdraw</button>
+  <p>Transaction History</p>
+  <p>No transactions yet.</p>
+</section>
 </body>
 </html>
