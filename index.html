@@ -140,8 +140,7 @@ render();
 
   <h3>Transaction History</h3>
   <div id="transactions">No transactions yet.</div>
-</section>
-<script>
+  </section>
 
 <script>
 let balance = Number(localStorage.getItem('novaDemoBalance')) || 0;
@@ -188,7 +187,9 @@ function addTransaction(type, amount) {
 }
 
 function demoDeposit() {
-  let amount = Number(prompt('Enter demo deposit amount (R):'));
+  let amount = Number(
+    prompt('Enter demo deposit amount (R):')
+  );
 
   if (!Number.isFinite(amount) || amount <= 0) {
     alert('Enter a valid amount.');
@@ -200,16 +201,28 @@ function demoDeposit() {
 }
 
 function demoWithdraw() {
-  let amount = Number(prompt('Enter demo withdrawal amount (R):'));
+  let amount = Number(
+    prompt('Enter demo withdrawal amount (R):')
+  );
 
-  if (!Number.isFinite(amount) || amount <= 0 || amount > balance) {
+  if (
+    !Number.isFinite(amount) ||
+    amount <= 0 ||
+    amount > balance
+  ) {
     alert('Invalid amount or insufficient demo balance.');
     return;
   }
 
   balance -= amount;
-  addTransaction('Demo withdrawal', -amount);
+  addTransaction('Demo withdrawal', amount);⁷
 }
+
+updateWallet();
+showHistory();
+</script>
+
+
 updateWallet();
 showHistory();
 </script>
